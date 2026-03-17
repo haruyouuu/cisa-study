@@ -1,139 +1,703 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>CISA Learning Platform</title>
-    <style>
-        body {
-            font-family: Arial;
-            padding: 20px;
-            background-color: #f4f6f8;
-        }
-        h1 {
-            text-align: center;
-        }
-        .card {
-            background: white;
-            padding: 15px;
-            margin: 10px 0;
-            border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        button {
-            margin-top: 10px;
-            padding: 8px 12px;
-            border: none;
-            background: #007bff;
-            color: white;
-            border-radius: 5px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahmed Audit · CISA Exam Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060709;
+    --surface: #0d0f14;
+    --card: #11141c;
+    --border: #1c2030;
+    --accent: #e8ff47;
+    --accent2: #47c8ff;
+    --green: #47ffb0;
+    --text: #9ba8c0;
+    --text-bright: #dde3f0;
+    --text-dim: #42506a;
+    --mono: 'JetBrains Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--display); min-height: 100vh; overflow-x: hidden; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    padding: 64px 40px 48px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -140px; right: -80px;
+    width: 560px; height: 560px;
+    background: radial-gradient(circle, rgba(232,255,71,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 0.63rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(232,255,71,0.07);
+    border: 1px solid rgba(232,255,71,0.18);
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 800;
+    color: var(--text-bright);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 12px;
+    letter-spacing: 0.04em;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 44px;
+    margin-top: 36px;
+    flex-wrap: wrap;
+  }
+  .stat { display: flex; flex-direction: column; gap: 3px; }
+  .stat-n { font-size: 1.9rem; font-weight: 800; color: var(--accent); line-height: 1; }
+  .stat-l {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    background: rgba(6,7,9,0.94);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 20px;
+  }
+  .search-wrap {
+    position: relative;
+    padding: 10px 20px 10px 0;
+    border-right: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .search-wrap input {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-bright);
+    padding: 8px 12px 8px 30px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    outline: none;
+    width: 200px;
+    transition: border-color 0.2s, width 0.3s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); width: 260px; }
+  .search-wrap::before {
+    content: '⌕';
+    position: absolute;
+    left: 8px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    pointer-events: none;
+  }
+  .chapter-tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: 1;
+  }
+  .chapter-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-dim);
+    padding: 14px 14px;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN */
+  main { max-width: 880px; margin: 0 auto; padding: 44px 24px 100px; }
+
+  /* GOLDEN RULES */
+  .rules-block {
+    border: 1px solid rgba(71,200,255,0.18);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 52px;
+    background: linear-gradient(135deg, rgba(71,200,255,0.03), rgba(71,255,176,0.02));
+  }
+  .rules-header {
+    padding: 14px 22px;
+    border-bottom: 1px solid rgba(71,200,255,0.1);
+  }
+  .rules-header h2 {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+  }
+  .rule-row {
+    display: flex;
+    gap: 16px;
+    padding: 13px 22px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    transition: background 0.15s;
+  }
+  .rule-row:last-child { border-bottom: none; }
+  .rule-row:hover { background: rgba(71,200,255,0.04); }
+  .rule-idx {
+    font-family: var(--mono);
+    font-size: 0.63rem;
+    color: var(--accent2);
+    min-width: 22px;
+    padding-top: 2px;
+    opacity: 0.7;
+  }
+  .rule-text { font-size: 0.86rem; line-height: 1.6; color: var(--text); }
+  .rule-text strong { color: var(--accent); font-weight: 700; }
+
+  /* CHAPTER */
+  .ch-section { margin-bottom: 48px; }
+  .ch-section.hidden { display: none; }
+  .ch-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+  .ch-num {
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    background: rgba(232,255,71,0.06);
+    border: 1px solid rgba(232,255,71,0.14);
+    padding: 3px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .ch-title { font-size: 1.1rem; font-weight: 700; color: var(--text-bright); letter-spacing: -0.01em; }
+  .ch-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+  .ch-tag {
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+
+  /* QA CARDS */
+  .qa-list { display: flex; flex-direction: column; gap: 6px; }
+  .qa-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .qa-card:hover { border-color: rgba(232,255,71,0.22); }
+  .qa-card.open { border-color: rgba(232,255,71,0.42); }
+  .qa-q {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+  }
+  .qa-q-txt { font-size: 0.85rem; line-height: 1.55; color: var(--text); font-weight: 400; flex: 1; }
+  .qa-icon {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--accent);
+    min-width: 16px;
+    text-align: center;
+    margin-top: 1px;
+    transition: transform 0.2s;
+    user-select: none;
+  }
+  .qa-card.open .qa-icon { transform: rotate(45deg); }
+  .qa-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    background: rgba(232,255,71,0.025);
+    border-top: 1px solid transparent;
+  }
+  .qa-card.open .qa-a { max-height: 600px; border-top-color: rgba(232,255,71,0.08); }
+  .qa-a-inner {
+    padding: 12px 16px;
+    font-family: var(--mono);
+    font-size: 0.79rem;
+    line-height: 1.75;
+    color: var(--green);
+  }
+
+  mark { background: rgba(232,255,71,0.22); color: var(--accent); border-radius: 2px; padding: 0 2px; }
+
+  #noResults {
+    display: none;
+    text-align: center;
+    padding: 80px 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 22px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  footer span { font-family: var(--mono); font-size: 0.63rem; color: var(--text-dim); letter-spacing: 0.06em; }
+  .ft-brand { color: var(--accent) !important; font-weight: 600; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 44px 18px 36px; }
+    main { padding: 24px 14px 80px; }
+    .search-wrap input { width: 140px; }
+    .search-wrap input:focus { width: 180px; }
+    .tab-btn { padding: 12px 10px; font-size: 0.56rem; }
+  }
+</style>
 </head>
 <body>
 
-<h1>CISA Study Website</h1>
+<section class="hero">
+  <div class="hero-tag">ahmedaudit · CISA Study Reference</div>
+  <h1>CISA<br><span>Exam Guide</span></h1>
+  <p class="hero-sub">// Certified Information Systems Auditor · 2024 Edition · 12 Chapters · 90+ Key Q&amp;As</p>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-n">12</span><span class="stat-l">Chapters</span></div>
+    <div class="stat"><span class="stat-n">90+</span><span class="stat-l">Key Q&amp;As</span></div>
+    <div class="stat"><span class="stat-n">5</span><span class="stat-l">CISA Domains</span></div>
+    <div class="stat"><span class="stat-n">8</span><span class="stat-l">Golden Rules</span></div>
+  </div>
+</section>
 
-<div class="card">
-    <h2>1. Audit</h2>
-    <p><b>EN:</b> An audit is an independent review of controls.</p>
-    <p><b>中文:</b> 审计是对控制的独立检查。</p>
+<div class="topbar">
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Search..." oninput="doSearch()">
+  </div>
+  <div class="chapter-tabs">
+    <button class="tab-btn active" onclick="showAll(this)">ALL</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch1')">CH1 Planning</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch2')">CH2 Execution</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch3')">CH3 Governance</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch4')">CH4 Management</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch5')">CH5 Acquisition</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch6')">CH6 Implementation</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch7')">CH7 Operations</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch8')">CH8 Resilience</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch9')">CH9 Asset Security</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch10')">CH10 Network</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch11')">CH11 Cryptography</button>
+    <button class="tab-btn" onclick="filterCh(this,'ch12')">CH12 Security Events</button>
+  </div>
 </div>
 
-<div class="card">
-    <h2>2. Risk</h2>
-    <p><b>EN:</b> Risk is the possibility of loss.</p>
-    <p><b>中文:</b> 风险是可能发生的损失。</p>
-</div>
+<main>
 
-<div class="card">
-    <h2>3. Control</h2>
-    <p><b>EN:</b> A control reduces risk.</p>
-    <p><b>中文:</b> 控制用于降低风险。</p>
-</div>
+  <div class="rules-block" id="rules-block">
+    <div class="rules-header"><h2>⚡ Golden Rules — Always Remember</h2></div>
+    <div class="rule-row"><span class="rule-idx">01</span><span class="rule-text">Always perform a <strong>Risk Assessment</strong> before any audit decision — it drives resource allocation to high-risk areas.</span></div>
+    <div class="rule-row"><span class="rule-idx">02</span><span class="rule-text"><strong>Management owns the risk.</strong> The IS auditor only identifies, evaluates, and reports it.</span></div>
+    <div class="rule-row"><span class="rule-idx">03</span><span class="rule-text"><strong>Compliance testing</strong> checks if controls exist. <strong>Substantive testing</strong> checks if data and transactions are accurate.</span></div>
+    <div class="rule-row"><span class="rule-idx">04</span><span class="rule-text">The <strong>Audit Charter</strong> is the supreme authority document — must be approved by senior management / audit committee.</span></div>
+    <div class="rule-row"><span class="rule-idx">05</span><span class="rule-text">Developers must <strong>NOT access production.</strong> Segregation of Duties (SoD) is a fundamental control principle.</span></div>
+    <div class="rule-row"><span class="rule-idx">06</span><span class="rule-text">Corrective controls (e.g. backups) are useless without <strong>regular, documented testing.</strong></span></div>
+    <div class="rule-row"><span class="rule-idx">07</span><span class="rule-text">The protection of <strong>human life</strong> is always the #1 priority in any BCP or DRP scenario.</span></div>
+    <div class="rule-row"><span class="rule-idx">08</span><span class="rule-text">Low RPO/RTO = <strong>highly critical system.</strong> RPO = acceptable data loss. RTO = acceptable downtime.</span></div>
+  </div>
 
-<div class="card">
-    <h2>4. CIA Triad</h2>
-    <p><b>EN:</b> Confidentiality, Integrity, Availability.</p>
-    <p><b>中文:</b> 保密性、完整性、可用性。</p>
-</div>
+  <div id="noResults">— No matching questions found —</div>
 
-<div class="card">
-    <h2>5. Segregation of Duties</h2>
-    <p><b>EN:</b> Different people perform different tasks.</p>
-    <p><b>中文:</b> 不同人负责不同任务。</p>
-</div>
+  <div class="ch-section" data-ch="ch1" id="ch1">
+    <div class="ch-head"><span class="ch-num">CH 01</span><span class="ch-title">Audit Planning</span></div>
+    <div class="ch-tags"><span class="ch-tag">Audit Charter</span><span class="ch-tag">Risk Assessment</span><span class="ch-tag">Inherent Risk</span><span class="ch-tag">Residual Risk</span><span class="ch-tag">Independence</span><span class="ch-tag">Control Types</span></div>
+    <div class="qa-list" id="ql-ch1"></div>
+  </div>
 
-<div class="card">
-    <h2>6. Risk-Based Audit</h2>
-    <p><b>EN:</b> Focus on high-risk areas first.</p>
-    <p><b>中文:</b> 优先审计高风险领域。</p>
-</div>
+  <div class="ch-section" data-ch="ch2" id="ch2">
+    <div class="ch-head"><span class="ch-num">CH 02</span><span class="ch-title">Audit Execution</span></div>
+    <div class="ch-tags"><span class="ch-tag">Sampling</span><span class="ch-tag">Evidence</span><span class="ch-tag">CAATs</span><span class="ch-tag">Compliance Testing</span><span class="ch-tag">Substantive Testing</span><span class="ch-tag">CSA</span></div>
+    <div class="qa-list" id="ql-ch2"></div>
+  </div>
 
-<div class="card">
-    <h2>7. Audit Evidence</h2>
-    <p><b>EN:</b> Evidence supports audit conclusions.</p>
-    <p><b>中文:</b> 审计证据支持结论。</p>
-</div>
+  <div class="ch-section" data-ch="ch3" id="ch3">
+    <div class="ch-head"><span class="ch-num">CH 03</span><span class="ch-title">IT Governance</span></div>
+    <div class="ch-tags"><span class="ch-tag">COBIT</span><span class="ch-tag">Board of Directors</span><span class="ch-tag">EGIT</span><span class="ch-tag">KPI / KGI</span><span class="ch-tag">Data Classification</span><span class="ch-tag">Privacy</span></div>
+    <div class="qa-list" id="ql-ch3"></div>
+  </div>
 
-<div class="card">
-    <h2>8. Preventive vs Detective</h2>
-    <p><b>EN:</b> Prevent vs detect problems.</p>
-    <p><b>中文:</b> 预防 vs 发现问题。</p>
-</div>
+  <div class="ch-section" data-ch="ch4" id="ch4">
+    <div class="ch-head"><span class="ch-num">CH 04</span><span class="ch-title">IT Management</span></div>
+    <div class="ch-tags"><span class="ch-tag">Job Rotation</span><span class="ch-tag">Mandatory Vacation</span><span class="ch-tag">Segregation of Duties</span><span class="ch-tag">SLA</span><span class="ch-tag">Third-Party</span></div>
+    <div class="qa-list" id="ql-ch4"></div>
+  </div>
 
-<div class="card">
-    <h2>9. IT Governance</h2>
-    <p><b>EN:</b> IT supports business goals.</p>
-    <p><b>中文:</b> IT支持业务目标。</p>
-</div>
+  <div class="ch-section" data-ch="ch5" id="ch5">
+    <div class="ch-head"><span class="ch-num">CH 05</span><span class="ch-title">IS Acquisition &amp; Development</span></div>
+    <div class="ch-tags"><span class="ch-tag">SDLC</span><span class="ch-tag">PERT / CPM</span><span class="ch-tag">Agile</span><span class="ch-tag">Waterfall</span><span class="ch-tag">RAD</span><span class="ch-tag">EVA</span></div>
+    <div class="qa-list" id="ql-ch5"></div>
+  </div>
 
-<div class="card">
-    <h2>10. General vs Application Controls</h2>
-    <p><b>EN:</b> System-wide vs system-specific controls.</p>
-    <p><b>中文:</b> 全局控制 vs 系统内部控制。</p>
-</div>
+  <div class="ch-section" data-ch="ch6" id="ch6">
+    <div class="ch-head"><span class="ch-num">CH 06</span><span class="ch-title">IS Implementation &amp; Testing</span></div>
+    <div class="ch-tags"><span class="ch-tag">UAT</span><span class="ch-tag">Integration Testing</span><span class="ch-tag">White-box</span><span class="ch-tag">Black-box</span><span class="ch-tag">Beta Testing</span><span class="ch-tag">PIR</span></div>
+    <div class="qa-list" id="ql-ch6"></div>
+  </div>
 
-<div class="card">
-    <h2>11. Access Control</h2>
-    <p><b>EN:</b> Only authorized users can access systems.</p>
-    <p><b>中文:</b> 只有授权用户可以访问系统。</p>
-</div>
+  <div class="ch-section" data-ch="ch7" id="ch7">
+    <div class="ch-head"><span class="ch-num">CH 07</span><span class="ch-title">IS Operations</span></div>
+    <div class="ch-tags"><span class="ch-tag">Change Management</span><span class="ch-tag">Patch Management</span><span class="ch-tag">Incident Management</span><span class="ch-tag">SIEM</span><span class="ch-tag">Database</span><span class="ch-tag">Shadow IT</span></div>
+    <div class="qa-list" id="ql-ch7"></div>
+  </div>
 
-<div class="card">
-    <h2>12. BCP / DRP</h2>
-    <p><b>EN:</b> Business continues, systems recover.</p>
-    <p><b>中文:</b> 业务不中断，系统恢复。</p>
-</div>
+  <div class="ch-section" data-ch="ch8" id="ch8">
+    <div class="ch-head"><span class="ch-num">CH 08</span><span class="ch-title">Business Resilience</span></div>
+    <div class="ch-tags"><span class="ch-tag">BIA</span><span class="ch-tag">BCP</span><span class="ch-tag">DRP</span><span class="ch-tag">RTO / RPO</span><span class="ch-tag">Backup Types</span><span class="ch-tag">Recovery Sites</span></div>
+    <div class="qa-list" id="ql-ch8"></div>
+  </div>
 
-<div class="card">
-    <h2>13. Risk Assessment</h2>
-    <p><b>EN:</b> Evaluate risk by likelihood and impact.</p>
-    <p><b>中文:</b> 用概率和影响评估风险。</p>
-</div>
+  <div class="ch-section" data-ch="ch9" id="ch9">
+    <div class="ch-head"><span class="ch-num">CH 09</span><span class="ch-title">Information Asset Security</span></div>
+    <div class="ch-tags"><span class="ch-tag">IAM</span><span class="ch-tag">Least Privilege</span><span class="ch-tag">SSO</span><span class="ch-tag">Biometrics</span><span class="ch-tag">Physical Controls</span><span class="ch-tag">Data Erasure</span></div>
+    <div class="qa-list" id="ql-ch9"></div>
+  </div>
 
-<div class="card">
-    <h2>14. Data Classification</h2>
-    <p><b>EN:</b> Classify data by sensitivity.</p>
-    <p><b>中文:</b> 根据敏感性分类数据。</p>
-</div>
+  <div class="ch-section" data-ch="ch10" id="ch10">
+    <div class="ch-head"><span class="ch-num">CH 10</span><span class="ch-title">Network Security &amp; Control</span></div>
+    <div class="ch-tags"><span class="ch-tag">OSI Layers</span><span class="ch-tag">Firewall Types</span><span class="ch-tag">IDS / IPS</span><span class="ch-tag">VPN</span><span class="ch-tag">Wireless</span><span class="ch-tag">DLP</span></div>
+    <div class="qa-list" id="ql-ch10"></div>
+  </div>
 
-<div class="card">
-    <h2>15. Encryption</h2>
-    <p><b>EN:</b> Convert data into unreadable form.</p>
-    <p><b>中文:</b> 将数据加密。</p>
-</div>
+  <div class="ch-section" data-ch="ch11" id="ch11">
+    <div class="ch-head"><span class="ch-num">CH 11</span><span class="ch-title">Cryptography &amp; Emerging Tech</span></div>
+    <div class="ch-tags"><span class="ch-tag">Symmetric / Asymmetric</span><span class="ch-tag">PKI</span><span class="ch-tag">Digital Signature</span><span class="ch-tag">Cloud</span><span class="ch-tag">IoT</span><span class="ch-tag">Virtualization</span></div>
+    <div class="qa-list" id="ql-ch11"></div>
+  </div>
 
-<div class="card">
-    <h2>16. Incident Management</h2>
-    <p><b>EN:</b> Handle security incidents.</p>
-    <p><b>中文:</b> 处理安全事件。</p>
-</div>
+  <div class="ch-section" data-ch="ch12" id="ch12">
+    <div class="ch-head"><span class="ch-num">CH 12</span><span class="ch-title">Security Event Management</span></div>
+    <div class="ch-tags"><span class="ch-tag">Social Engineering</span><span class="ch-tag">Phishing</span><span class="ch-tag">Pen Testing</span><span class="ch-tag">Forensics</span><span class="ch-tag">Incident Response</span><span class="ch-tag">Malware</span></div>
+    <div class="qa-list" id="ql-ch12"></div>
+  </div>
 
-<div class="card">
-    <h2>Quiz</h2>
-    <p>What does CIA stand for?</p>
-    <button onclick="alert('Correct!')">Confidentiality, Integrity, Availability</button>
-    <button onclick="alert('Wrong!')">Control, IT, Audit</button>
-</div>
+</main>
 
+<footer>
+  <span class="ft-brand">ahmedaudit</span>
+  <span>CISA Study Guide · 2024 Edition</span>
+</footer>
+
+<script>
+const QA = {
+  ch1:[
+    {q:"Who should approve the audit charter?",a:"Senior management or the Audit Committee of the Board."},
+    {q:"What must an audit charter include?",a:"The scope, authority, and responsibilities of the audit function."},
+    {q:"What document provides the overall authority for an auditor to perform an audit?",a:"The audit charter."},
+    {q:"What primarily influences the actions of an IS auditor?",a:"The audit charter."},
+    {q:"Why does the audit function report directly to the audit committee?",a:"To remain independent of the business function and have direct access to the board's audit committee."},
+    {q:"What is the first step in audit planning?",a:"Conducting a risk assessment to identify areas of high risk and prioritize audit resources accordingly."},
+    {q:"What is Inherent Risk?",a:"The risk level that exists BEFORE any controls are applied."},
+    {q:"What is Residual Risk?",a:"The risk remaining AFTER controls are implemented.\nFormula: Inherent Risk × Control Risk = Residual Risk."},
+    {q:"What are the four risk treatment options?",a:"1) Mitigation — apply controls.\n2) Transfer — insurance or outsourcing.\n3) Avoidance — stop the activity entirely.\n4) Acceptance — management knowingly accepts the risk."},
+    {q:"What is Audit Risk composed of?",a:"Inherent Risk + Control Risk + Detection Risk."},
+    {q:"What is the difference between a Preventive and a Deterrent control?",a:"Preventive controls PHYSICALLY STOP an event from occurring.\nDeterrent controls DISCOURAGE someone from attempting it, but do not technically prevent it."},
+    {q:"What is a Compensating Control?",a:"A control used when the primary control cannot be implemented. Example: enhanced monitoring when Segregation of Duties is not feasible."},
+    {q:"What is the difference between Detective and Corrective controls?",a:"Detective controls identify issues AFTER they occur (e.g. audit logs, IDS alerts).\nCorrective controls FIX the damage after detection (e.g. backups, patches)."},
+  ],
+  ch2:[
+    {q:"What is the first step of an audit project?",a:"To develop an audit plan."},
+    {q:"What does an IS audit provide?",a:"Reasonable assurance about the coverage of material items."},
+    {q:"What is the primary objective of a risk assessment before an audit?",a:"Allocating audit resources to areas of highest risk."},
+    {q:"What is the difference between Compliance Testing and Substantive Testing?",a:"Compliance testing — checks whether controls EXIST and are being followed.\nSubstantive testing — checks the ACCURACY and INTEGRITY of actual data and transactions."},
+    {q:"What is Attribute Sampling vs. Variable Sampling?",a:"Attribute sampling = does a control exist? (yes/no answer).\nVariable sampling = measures the VALUE or magnitude of a characteristic (used in financial audits)."},
+    {q:"What is Stop-or-Go Sampling?",a:"Used when a very low error rate is expected. Allows the auditor to stop testing early if no errors are found in the initial sample."},
+    {q:"What is Discovery Sampling?",a:"Used when fraud is suspected. Designed to find at least ONE occurrence of an irregularity or error."},
+    {q:"What is the primary benefit of CAATs (Computer-Assisted Audit Techniques)?",a:"Allows auditors to test 100% of transactions (full population) rather than just a sample — improving coverage and accuracy."},
+    {q:"What is a Control Self-Assessment (CSA)?",a:"A method where business process owners and staff evaluate the adequacy of their own controls. The auditor facilitates but does NOT lead."},
+    {q:"What is the purpose of an exit interview in an audit?",a:"To ensure the auditee agrees with the findings and to resolve any misunderstandings BEFORE the final report is issued."},
+    {q:"What is the most important characteristic of audit evidence?",a:"Reliability and sufficiency — evidence must be competent, relevant, and adequate to support audit conclusions."},
+  ],
+  ch3:[
+    {q:"Who has the final responsibility for IT Governance?",a:"The Board of Directors."},
+    {q:"What is the main objective of IT Governance?",a:"Optimal use of technology resources in alignment with business strategy."},
+    {q:"How do you determine whether IT adds value to the organization?",a:"Evaluate whether the IT strategy is ALIGNED with the organizational (business) strategy."},
+    {q:"What is the prime purpose of corporate governance?",a:"Providing strategic direction. Corporate governance is NOT restricted to IT."},
+    {q:"What is COBIT used for?",a:"A framework for IT governance and management that helps organizations align IT with business goals, manage risk, and ensure compliance."},
+    {q:"What is the difference between KPI and KGI?",a:"KPI (Key Performance Indicator) — measures HOW WELL a process is performing.\nKGI (Key Goal Indicator) — measures WHETHER the objective/goal was actually achieved."},
+    {q:"What is the primary advantage of implementing a security program?",a:"Assurance that security risks are continuously monitored and controlled."},
+    {q:"What is the first step in data classification?",a:"Establishing data ownership. The data owner is responsible for classification and access decisions."},
+    {q:"Who is responsible for reviewing users' access rights?",a:"The data owner."},
+    {q:"What are the three core principles of the CIA triad?",a:"Confidentiality — protect from unauthorized access.\nIntegrity — ensure data is accurate and unaltered.\nAvailability — ensure data is accessible when needed."},
+  ],
+  ch4:[
+    {q:"What is the primary objective of mandatory vacations?",a:"To detect fraud or illegal acts. While away, another employee covers duties and may discover irregularities."},
+    {q:"What is the primary objective of job rotation?",a:"To detect fraud or illegal acts — same rationale as mandatory vacations."},
+    {q:"What is the primary compensating control when Segregation of Duties is absent?",a:"Transaction and log monitoring."},
+    {q:"What is the first step when an employee is terminated?",a:"Immediately revoke the employee's access to ALL systems."},
+    {q:"What is the best way to ensure integrity when hiring new staff?",a:"Background screening (pre-employment checks)."},
+    {q:"What is the primary risk of IT outsourcing?",a:"Loss of control over the outsourced functions and dependency on the service provider."},
+    {q:"What should an IS auditor first review when assessing a third-party provider?",a:"The contract or SLA — confirming it includes security requirements, audit rights, and performance metrics."},
+    {q:"What is the primary consideration when reviewing IT priorities?",a:"Alignment of IT projects with business objectives."},
+    {q:"What is the purpose of an SLA (Service Level Agreement)?",a:"To define the expected level of service between a provider and customer, including performance metrics, uptime guarantees, and remedies for failures."},
+  ],
+  ch5:[
+    {q:"Which techniques prioritize project activities and determine timelines?",a:"PERT (Program Evaluation and Review Technique) and CPM (Critical Path Method).\nPERT is preferred for complex or uncertain projects."},
+    {q:"What technique monitors project progress visually?",a:"Gantt chart."},
+    {q:"What is EVA (Earned Value Analysis) used for?",a:"Forecasts the project's final cost and completion date, and analyzes cost/schedule variance at any point during the project."},
+    {q:"For early project completion, which activity should be prioritized?",a:"The activity with ZERO SLACK TIME (the critical path activity)."},
+    {q:"What is the objective of Time-Box Management?",a:"To prevent cost overruns and delivery delays without sacrificing quality."},
+    {q:"What is a major risk of the Agile approach?",a:"Lack of documentation."},
+    {q:"What are the key characteristics of the Waterfall approach?",a:"Most common SDLC method. Suitable when requirements are well-defined and stable. Each phase must be tested and completed before moving to the next."},
+    {q:"What are the characteristics of the Prototype approach?",a:"Saves time and cost. Risk of inadequate controls. Top-down testing is most effective in the initial prototype phase."},
+    {q:"Which technique uses a frequently updated prototype for ever-changing requirements?",a:"RAD (Rapid Application Development)."},
+    {q:"What is the difference between Reengineering and Reverse Engineering?",a:"Reengineering = updating a system to ENHANCE its functionality.\nReverse Engineering = EXTRACTING the design/architecture from an existing system to build a similar one."},
+    {q:"What is a key benefit of Object-Oriented System Development (OOSD)?",a:"Ability to REUSE modules across different projects."},
+  ],
+  ch6:[
+    {q:"Which test is performed at the final stage by external users outside the development team?",a:"Beta testing."},
+    {q:"In which test does failure have the greatest business impact?",a:"Acceptance testing (UAT — User Acceptance Testing)."},
+    {q:"What is Integration Testing?",a:"Testing of linked and connected modules together to verify they function correctly as a combined system."},
+    {q:"What is Sociability Testing?",a:"A test to determine whether a new system can operate in an existing environment without negatively impacting other systems."},
+    {q:"What is the advantage of White-box Testing?",a:"Tests the internal logic and accuracy of program code. Determines the accuracy of program logic (tests the 'inside')."},
+    {q:"What is the best approach for unit testing?",a:"White-box testing."},
+    {q:"What is Load Testing?",a:"Evaluates the system's performance during normal AND peak (stress) conditions."},
+    {q:"What is a top-down testing approach?",a:"Major functions are tested first — ensures interface errors are detected early. Best suited for prototype-based development."},
+    {q:"What is a bottom-up testing approach?",a:"Starts with individual modules and gradually builds up to test the full integrated system."},
+    {q:"What is a Post-Implementation Review (PIR)?",a:"A review conducted after system go-live to verify the project met its objectives and delivered expected business benefits."},
+    {q:"What is the SoD rule for development vs. production?",a:"Developers must NOT have access to the production environment. A separate team (change control) must move approved code to production."},
+  ],
+  ch7:[
+    {q:"What is End-User Computing (EUC)?",a:"A system where a non-programmer can create their own application (e.g. Excel macros, Access databases)."},
+    {q:"What is Shadow IT?",a:"Use of IT systems, devices, software, or services WITHOUT explicit approval from the IT department."},
+    {q:"What is the best audit method to detect unlicensed software?",a:"Use of automated tools (software inventory scanning tools)."},
+    {q:"What is the first step in Problem Management?",a:"Reporting an exception (logging the incident)."},
+    {q:"What is the best method to prevent recurrence of an incident?",a:"Root cause analysis."},
+    {q:"What is the primary objective of Change Management?",a:"To control all IT changes to minimize disruption and maintain system stability."},
+    {q:"What is the best control for emergency (urgent) changes?",a:"Subsequent review and approval of ALL emergency changes after implementation."},
+    {q:"What is the most important factor in Patch Management?",a:"Conducting an IMPACT ANALYSIS before installing a patch."},
+    {q:"What is the objective of Configuration Management?",a:"To ensure the IT environment is consistently configured according to defined standards and policies."},
+    {q:"What is the objective of Concurrency Control in databases?",a:"To prevent integrity issues when multiple users perform simultaneous updates."},
+    {q:"Which key ensures database referential integrity?",a:"Foreign key."},
+    {q:"What does Atomicity ensure in a database transaction?",a:"That a partially executed transaction is rolled back and NOT saved — all or nothing principle."},
+    {q:"What is SIEM?",a:"Security Information and Event Management — collects and analyzes log data from multiple sources, providing real-time alerts and reports on security incidents."},
+    {q:"What is the first step in the log management process?",a:"Data collection."},
+  ],
+  ch8:[
+    {q:"Who provides the best information to determine the criticality of a system?",a:"Business process owner."},
+    {q:"What is the objective of a BIA (Business Impact Analysis)?",a:"To identify critical processes and determine recovery priorities to ensure the organization's survival. The BIA drives the recovery strategy."},
+    {q:"What is the primary criterion to determine the severity of a service disruption?",a:"Period of downtime."},
+    {q:"What is RTO (Recovery Time Objective)?",a:"The maximum acceptable duration of system DOWNTIME after a disaster. Lower RTO = more critical system."},
+    {q:"What is RPO (Recovery Point Objective)?",a:"The maximum acceptable amount of DATA LOSS measured in time (e.g. 4 hours). Lower RPO = more critical data."},
+    {q:"What does a low RPO/RTO indicate about a system?",a:"The system or data is HIGHLY CRITICAL to the business."},
+    {q:"What is the difference between Full, Differential, and Incremental backups?",a:"Full: ALL data — largest storage, fastest restore.\nDifferential: data changed since last FULL backup — grows over time.\nIncremental: data changed since last backup (ANY type) — smallest storage, slowest restore."},
+    {q:"Which backup strategy allows the fastest restoration?",a:"Full backup."},
+    {q:"What is the ultimate critical factor in any BCP/DRP?",a:"Protection of HUMAN LIFE — always the #1 priority."},
+    {q:"What is the best way to determine the effectiveness of a BCP?",a:"Examining the BCP test results."},
+    {q:"What factor triggers activation of a BCP?",a:"Period of outage — the duration the business cannot operate."},
+    {q:"What is a Tabletop Test?",a:"Key members meet to discuss and walk through the plan verbally. No systems are affected. Low cost, low disruption."},
+    {q:"What is a Full Operational Test (Full Interruption Test)?",a:"The MOST DISRUPTIVE DRP test — the actual production system is shut down and full disaster recovery is executed."},
+    {q:"What are the three alternate recovery site types?",a:"Hot Site: fully equipped and operational, immediate failover.\nWarm Site: partially equipped, needs some setup time.\nCold Site: facility only (power/space), no equipment — longest setup time."},
+  ],
+  ch9:[
+    {q:"What is the basis for designing logical access controls?",a:"The organization's security policy."},
+    {q:"Who is accountable for the maintenance of security controls over information assets?",a:"Data and systems owners."},
+    {q:"What is the first step in data classification?",a:"Establishing data ownership."},
+    {q:"Who is responsible for reviewing users' access rights?",a:"The data owner."},
+    {q:"What is the most effective control against identity theft?",a:"Two-factor authentication (multi-factor authentication / MFA)."},
+    {q:"What is a major risk of Single Sign-On (SSO)?",a:"It acts as a single authentication point — if compromised, ALL connected systems are at risk."},
+    {q:"What is the most important control for SSO?",a:"Implementation of a strong password policy (or MFA)."},
+    {q:"What is Federated Identity Management (FIM)?",a:"A system enabling users to use a single login to access multiple applications across different organizations."},
+    {q:"What is the best way to erase data permanently?",a:"Physical destruction. Degaussing (demagnetization) if media is to be reused — though some modern media cannot be reused after degaussing."},
+    {q:"What is the safest fire extinguisher gas to use in a data center?",a:"FM-200."},
+    {q:"What is the risk of carbon dioxide or halon gas in a data center?",a:"Suffocation risk in a closed room — both gases reduce oxygen in the atmosphere."},
+    {q:"What is the most effective control for LONG-TERM power unavailability?",a:"Alternative power supply (generator)."},
+    {q:"What is the most effective control for SHORT-TERM power reduction?",a:"Power line conditioner (UPS — Uninterruptible Power Supply)."},
+    {q:"What is the most effective control for high-voltage power burst?",a:"Surge protection device."},
+    {q:"What is the CER/EER in biometrics?",a:"Crossover Error Rate — the point where False Acceptance Rate (FAR) equals False Rejection Rate (FRR). Lower CER = more accurate biometric system."},
+    {q:"Which biometric is considered most accurate with the lowest FAR?",a:"IRIS recognition."},
+  ],
+  ch10:[
+    {q:"What is the most secure and reliable transmission media?",a:"Fiber optics."},
+    {q:"What offers the best security for a telecommunication network?",a:"Dedicated leased lines."},
+    {q:"When auditing network security, what should an IS auditor review FIRST?",a:"The network diagram — to understand the topology and identify potential risks."},
+    {q:"Which OSI layer routes packets between nodes?",a:"Network layer (Layer 3)."},
+    {q:"Which OSI layer is primarily concerned with reliable data transfer?",a:"Transport layer (Layer 4)."},
+    {q:"What is a connectionless/stateless protocol considered unreliable?",a:"UDP (User Datagram Protocol)."},
+    {q:"What is the most secure type of firewall?",a:"Application-level gateway (proxy firewall) — operates at Layer 7, inspects full packet content."},
+    {q:"What is a Packet Filtering Firewall?",a:"Works at Network layer (Layer 3). Filters traffic based on IP addresses and port numbers. Fast but less secure — does not inspect packet content."},
+    {q:"What is the difference between IDS and IPS?",a:"IDS (Intrusion Detection System) — detects and ALERTS on suspicious activity but does NOT block.\nIPS (Intrusion Prevention System) — detects AND ACTIVELY BLOCKS malicious traffic."},
+    {q:"What is the difference between Signature-based and Anomaly-based IDS?",a:"Signature-based: matches KNOWN attack patterns.\nAnomaly-based: detects UNUSUAL behavior deviating from a baseline — effective against new/unknown threats."},
+    {q:"What is the primary purpose of a VPN?",a:"To create a secure, encrypted tunnel over a public network for private communications."},
+    {q:"What is Data Loss Prevention (DLP)?",a:"Tools and processes used to detect and prevent unauthorized transmission or exposure of sensitive data."},
+  ],
+  ch11:[
+    {q:"How is message CONFIDENTIALITY ensured in asymmetric encryption?",a:"Encrypt with the RECEIVER'S PUBLIC KEY. Only the receiver can decrypt using their private key."},
+    {q:"How is message AUTHENTICATION / NON-REPUDIATION ensured in asymmetric encryption?",a:"The sender encrypts the message (or its hash) using their OWN PRIVATE KEY. Anyone with the sender's public key can verify authenticity."},
+    {q:"How is message INTEGRITY ensured in asymmetric encryption?",a:"The sender encrypts a HASH of the message with their private key. The receiver recalculates the hash and compares — if they match, integrity is confirmed."},
+    {q:"What increases the cost of cryptography?",a:"Using long asymmetric keys."},
+    {q:"How can symmetric and asymmetric methods be combined efficiently?",a:"Use symmetric key to encrypt the FULL MESSAGE (fast).\nUse the receiver's public key to encrypt the SYMMETRIC KEY (secure).\nThis is called a hybrid encryption approach."},
+    {q:"What is a Digital Signature?",a:"Created by encrypting the message hash with the sender's PRIVATE KEY. Provides authentication, integrity, and non-repudiation."},
+    {q:"What is the difference between symmetric and asymmetric encryption?",a:"Symmetric: SAME KEY for encryption and decryption — fast, used for bulk data.\nAsymmetric: PUBLIC KEY to encrypt, PRIVATE KEY to decrypt — slower, used for key exchange and authentication."},
+    {q:"What is PKI (Public Key Infrastructure)?",a:"A framework of policies and technologies to manage digital certificates and public-key encryption. The Certificate Authority (CA) issues and manages certificates."},
+    {q:"What are the three cloud service models?",a:"IaaS (Infrastructure as a Service) — virtual hardware.\nPaaS (Platform as a Service) — development platform.\nSaaS (Software as a Service) — ready-to-use applications."},
+    {q:"What is a primary risk of virtualization?",a:"If the hypervisor is compromised, ALL virtual machines running on that host are at risk."},
+  ],
+  ch12:[
+    {q:"Which technique obtains passwords without technical tools or programs?",a:"Social engineering."},
+    {q:"What is the most effective way to minimize social engineering attacks?",a:"Security awareness training."},
+    {q:"How is the risk of phishing attacks best addressed?",a:"User education and awareness training."},
+    {q:"What is a Botnet?",a:"A network of compromised computers (zombie computers) controlled remotely, used to launch DDoS attacks or run malicious software."},
+    {q:"What is an Alteration Attack?",a:"Unauthorized modification of data or code. Cryptographic controls (hashing / digital signatures) are used to detect and prevent alteration attacks."},
+    {q:"What is the difference between a Virus and a Worm?",a:"Virus: requires a HOST FILE and USER ACTION to spread.\nWorm: SELF-REPLICATING and spreads across networks independently without user action."},
+    {q:"What is Penetration Testing?",a:"An authorized simulated attack on a system to identify vulnerabilities BEFORE malicious actors can exploit them."},
+    {q:"What is the difference between a Vulnerability Assessment and Penetration Testing?",a:"Vulnerability assessment — identifies and classifies weaknesses.\nPenetration testing — actively EXPLOITS vulnerabilities to determine real-world impact."},
+    {q:"What is the primary objective of Incident Response?",a:"To CONTAIN the impact of the incident and restore normal service as quickly as possible."},
+    {q:"What is the first step in digital forensics / evidence collection?",a:"Preserving and securing the evidence. Chain of custody must be maintained from the very start."},
+    {q:"What is the difference between DoS and DDoS?",a:"DoS: attack from a SINGLE source floods a target.\nDDoS: DISTRIBUTED attack from many sources simultaneously (botnet) — much harder to block."},
+    {q:"What is a Man-in-the-Middle (MitM) attack?",a:"An attacker secretly intercepts and potentially alters communication between two parties who believe they are communicating directly with each other."},
+  ]
+};
+
+function buildCards(){
+  Object.keys(QA).forEach(chId => {
+    const list = document.getElementById('ql-' + chId);
+    if(!list) return;
+    QA[chId].forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'qa-card';
+      card.dataset.q = item.q.toLowerCase();
+      card.dataset.a = item.a.toLowerCase();
+      card.innerHTML = `
+        <div class="qa-q" onclick="toggleCard(this.parentElement)">
+          <span class="qa-q-txt">${item.q}</span>
+          <span class="qa-icon">+</span>
+        </div>
+        <div class="qa-a"><div class="qa-a-inner">${item.a.replace(/\n/g,'<br>')}</div></div>
+      `;
+      list.appendChild(card);
+    });
+  });
+}
+
+function toggleCard(card){ card.classList.toggle('open'); }
+
+function showAll(btn){
+  setActive(btn);
+  document.querySelectorAll('.ch-section').forEach(s => s.classList.remove('hidden'));
+  document.getElementById('rules-block').style.display = '';
+  clearSearch();
+}
+
+function filterCh(btn, chId){
+  setActive(btn);
+  document.querySelectorAll('.ch-section').forEach(s => {
+    s.classList.toggle('hidden', s.dataset.ch !== chId);
+  });
+  document.getElementById('rules-block').style.display = 'none';
+  clearSearch();
+}
+
+function setActive(btn){
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function doSearch(){
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  if(!q){
+    document.querySelectorAll('.qa-card').forEach(c => {
+      c.style.display = '';
+      restoreCard(c);
+    });
+    document.querySelectorAll('.ch-section').forEach(s => s.classList.remove('hidden'));
+    document.getElementById('rules-block').style.display = '';
+    document.getElementById('noResults').style.display = 'none';
+    return;
+  }
+  document.querySelectorAll('.ch-section').forEach(s => s.classList.remove('hidden'));
+  document.getElementById('rules-block').style.display = 'none';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.tab-btn').classList.add('active');
+
+  let total = 0;
+  document.querySelectorAll('.ch-section').forEach(section => {
+    const cards = section.querySelectorAll('.qa-card');
+    let vis = 0;
+    cards.forEach(card => {
+      const match = card.dataset.q.includes(q) || card.dataset.a.includes(q);
+      card.style.display = match ? '' : 'none';
+      if(match){ vis++; total++; highlightCard(card, q); }
+    });
+    section.classList.toggle('hidden', vis === 0);
+  });
+  document.getElementById('noResults').style.display = total === 0 ? 'block' : 'none';
+}
+
+function highlightCard(card, term){
+  const chId = card.closest('.ch-section').dataset.ch;
+  const idx = Array.from(card.parentElement.children).indexOf(card);
+  if(!QA[chId] || !QA[chId][idx]) return;
+  const re = new RegExp('('+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  card.querySelector('.qa-q-txt').innerHTML = QA[chId][idx].q.replace(re,'<mark>$1</mark>');
+  card.querySelector('.qa-a-inner').innerHTML = QA[chId][idx].a.replace(/\n/g,'<br>').replace(re,'<mark>$1</mark>');
+}
+
+function restoreCard(card){
+  const chId = card.closest('.ch-section').dataset.ch;
+  const idx = Array.from(card.parentElement.children).indexOf(card);
+  if(!QA[chId] || !QA[chId][idx]) return;
+  card.querySelector('.qa-q-txt').innerHTML = QA[chId][idx].q;
+  card.querySelector('.qa-a-inner').innerHTML = QA[chId][idx].a.replace(/\n/g,'<br>');
+}
+
+function clearSearch(){
+  document.getElementById('searchInput').value = '';
+  document.querySelectorAll('.qa-card').forEach(c => { c.style.display = ''; restoreCard(c); });
+  document.getElementById('noResults').style.display = 'none';
+}
+
+buildCards();
+</script>
 </body>
 </html>
